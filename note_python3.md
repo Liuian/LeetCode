@@ -2,8 +2,9 @@
 
 ## 1. 基礎語法與運算子 (Syntax & Operators)
 - 縮排規則 (Indentation) 與程式區塊結構
-- 變數命名慣例（包含底線 `_` 作為忽略變數的用法）
-    - 避開關鍵字：變數別取 set、list、dict，否則會覆蓋內建函式導致報錯。如改用 seen = set()，而不是 set = set()。
+- 變數命名慣例
+    - 避開關鍵字：變數別取 `set`、`list`、`dict`、`str`，否則會覆蓋內建函式導致報錯。
+    - 底線 `_` 作為忽略變數的用法
 - 基本資料型別：`int`、`float`、`str`、`bool`、`None`
     - `bool` 簡寫:
         ```python
@@ -60,7 +61,6 @@
   - **切片 (Slicing)**：`s[i : j]` 擷取索引 `i` 到 `j` 的片段，口訣為**「含頭不含尾」**（不包含 `s[j]`），切出來的長度剛好是 `j - i`。
   - **格式化字串 (f-string)**：`f"{len(s)}_{s}"` 可在字串中直接嵌入變數或運算式，自動將數字轉為字串（變數建議命名為 `s`，避開內建函式 `str`）。
   - **串列合併為字串**：`"".join(output)` 將 `list` 內的所有字串元素接成一個完整字串。
-
 - **串列 (List)**
     - 索引、切片 (Slicing)、常用方法（`append`、`pop`、`sort`）與二維串列 (`list[list[str]]`)
     - 初始化 list 並設特定長度：`arr = [1] * n`
@@ -71,13 +71,25 @@
     - 不重複元素特性、建立空集合 `set()`、新增元素 `.add()` 與 $O(1)$ 快速查詢
     - `seen = set()` + for loop 裡的 `seen.add(x)`：邊走邊查，可提早結束。
     - `set(nums)`：一次轉換去重，底層由 C 語言執行，通常整體最快。
+    - `if x in seen:` 查詢對象是整個元素，不支援只比對 tuple 裡的單一欄位。[ref] 0001_two_sum
 - **字典 (Dictionary)**：
+    - **Key 的型別限制（必須 Hashable / 不可變）**：`str`、`int`、`tuple` 可當 Key；`list`、`set`、`dict` 不可當 Key（會報 `TypeError: unhashable type`）。
     - 鍵值對 (Key-Value) 操作、`.get()`、`.items()`
     - 建立與新增：用 {} 建立空字典 `counts = {}`；`counts[num] = 1` 新增鍵值對，`counts[num] += 1` 更新次數。
     - 檢查存在與否：用 `if num in counts`: 判斷 Key 是否已在字典中。
     - 預設迭代行為：直接將字典放進 `for` 迴圈或 `sorted()` 時，Python 預設只會取出所有的 Key。
     - 兩個 `dict` 可以直接用 `==` 比較而無需先排序，因為它是透過雜湊表比對所有的 key 與對應的 value 是否完全一致，與放入的順序無關。**範例**：`{'a': 1, 'b': 2} == {'b': 2, 'a': 1}` (也可以寫成 dict1 == dict2) 結果為 `True`。
-- 元組 (Tuple)：不可變序列 (Immutable) 與解包 (Unpacking)
+    - 若要檢查某個 key 是否不在 dict 裡面，用 `if key not in groups:`。
+    - **Value 存 `list` 做分組（避免覆蓋舊值）**：[ref]0049_Group_Anagrams
+        ```python
+        groups = {}
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(s)
+        ```
+    - **取出所有 Value**：`list(groups.values())` 可直接把所有分組包成二維串列 `list[list[str]]`。[ref]0049_Group_Anagrams
+- **元組 (Tuple)**：
+    - 不可變序列 (Immutable) 與解包 (Unpacking)
 - **推導式 / 生成式 (Comprehensions)**：
   - 串列生成式（List Comprehension）
     - `[set() for _ in range(9)]`: 重複 9 次，每次都變出一個全新的空集合，然後把它們裝進一個大串列裡。
@@ -92,13 +104,15 @@
 - 函式定義 (`def`) 與回傳值 (`return`)
 - 參數傳遞：預設參數、關鍵字參數、`*args` 與 `**kwargs`
 - 變數作用域 (Scope)：`local`、`global`、`nonlocal`
-- 匿名函式 (`lambda`) 與高階函式（`map`、`filter`、`sorted`）
+- 匿名函式 (`lambda`) 
+- 高階函式（`map`、`filter`、`sorted`）
     - **sorted()**
         - 三個參數結構：`sorted(iterable, key=None, reverse=False)`
             - iterable：要被排序的對象。
             - key=：比大小的規則函式。`key=lambda x: counts[x]` （counts = {}）代表「拿每個數字 x 去查對應的次數（Value）來比大小」，但最終回傳的仍是原本的 Key。
             - reverse=：排序方向，True 為由大到小，預設 False 為由小到大。
         - 回傳型別：sorted() 永遠會回傳一個全新的 list。
+            - 若傳入 string ，會回傳字元串列 `['a', 'e', 't']` 需要 `"".join()` 才變回字串。ex: `"".join(sorted(string))`。[ref]0049_Group_Anagrams
 - **型別提示 (Type Hints / Annotations)**
     - 函式參數與回傳值標註（如 `board: list[list[str]] -> bool`）
 
@@ -135,6 +149,9 @@
             - 看到純數字 123 / 3.14 → 建立 int / float
             - 看到 True / False / None → 建立對應的布林值與空值
 - 常用內建函式：`len()`、`enumerate()`、`zip()`、`id()`、`any()`、`all()`
+    - `enumerate(nums)`
+        - 同時取出索引 `i` 和 元素的值 `num`。
+        - `for i, num in enumerate(nums):` == `for i in range(len(nums)): num = nums[i]`
 - 常用標準庫：`collections`（`Counter`、`defaultdict`、`deque`）、`itertools`、`math`、`heapq`
 - 檔案讀寫 (`open` 與 `with` 上下文管理器) 與 JSON 處理
 
